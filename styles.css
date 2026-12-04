@@ -1,0 +1,343 @@
+/* VOICE occasion, épurée mais immersive : une soirée qu'on traverse en défilant
+   IDEA la caméra se promène dans le dessin ; à 22h30 la nuit tombe et la boule à facettes s'allume
+   PICTURE la bande d'amis sous la boule à facettes (dessin fourni), animée, plein écran
+   COLOUR jour : papier #f4ede0 / encre #8b2a1c ; nuit : l'inverse
+   TYPE Mr Dafoe (les grands mots) + Jost (le reste)
+   LAYOUT scène collante plein écran, dessin au centre, une légende à la fois en dessous */
+
+:root{
+  color-scheme:light;
+  --cream:#f4ede0;
+  --wine:#8b2a1c;
+  --bg:var(--cream);
+  --fg:var(--wine);
+}
+body{--line:color-mix(in srgb,var(--fg) 28%,transparent);--soft:color-mix(in srgb,var(--fg) 72%,transparent)}
+body.night{--bg:var(--wine);--fg:var(--cream)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:300 18px/1.6 "Jost",system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background-color .9s ease,color .9s ease}
+.defs{position:absolute;width:0;height:0}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+h1,h2,p{margin:0}
+.brush{font:400 clamp(64px,11vw,120px)/1 "Mr Dafoe",cursive;white-space:nowrap}
+.sub{font-size:clamp(19px,2vw,22px);font-weight:400}
+.small{font-size:15px;color:var(--soft)}
+
+/* barre minimale */
+.bar{position:fixed;inset:0 0 auto;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) max(4vw,20px) 16px;pointer-events:none}
+.bar a{pointer-events:auto;color:var(--fg);text-decoration:none;font-size:15px;font-weight:400;transition:color .9s}
+.mark{font:400 30px/1 "Mr Dafoe",cursive!important}
+.go-rsvp{border-bottom:1px solid var(--line);padding-bottom:2px}
+.bar-r{display:flex;align-items:center;gap:22px;pointer-events:auto}
+.sound{display:flex;align-items:center;gap:8px;border:0;background:none;color:var(--fg);font:400 15px "Jost",sans-serif;cursor:pointer;padding:4px 0;transition:color .9s}
+.sound:focus-visible,.gate button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.eq{display:flex;align-items:flex-end;gap:2px;height:12px}
+.eq i{width:2px;height:3px;background:currentColor;transition:height .2s}
+.sound[aria-pressed=true] .eq i{animation:eq .9s ease-in-out infinite}
+.sound[aria-pressed=true] .eq i:nth-child(2){animation-delay:-.3s}
+.sound[aria-pressed=true] .eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+
+/* porte d'entrée */
+.gate{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;perspective:1400px;overflow:hidden;padding:16px}
+.gate-top,.gate-bottom{position:relative;z-index:2;display:grid;gap:8px;justify-items:center;transition:opacity .5s}
+/* la porte double, dessinée au pinceau. Le mur crème est l'ombre portée géante de l'embrasure : derrière les battants, on voit la fête */
+.door{--w:min(330px,56vw,calc((100svh - 400px) / 1.3));position:relative;z-index:1;width:var(--w);height:calc(var(--w) * 1.3);margin:calc(var(--w) * .2) 0 calc(var(--w) * .24);box-shadow:0 0 0 300vmax var(--bg);transform-style:preserve-3d;transform-origin:50% 55%;animation:knock .5s steps(2) .7s 2}
+.door-frame,.leaf-lines{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.door-frame path,.leaf-lines path{fill:var(--fg);stroke:none}
+.leaf{position:absolute;top:0;bottom:0;width:50%;background:var(--bg);backface-visibility:visible}
+.leaf-l{left:0;transform-origin:0 50%}.leaf-r{right:0;transform-origin:100% 50%}
+.door .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flame 1.1s steps(4) infinite}
+.door .flame.f2{animation-delay:-.5s}
+@keyframes flame{0%,100%{transform:scale(1,1)}33%{transform:scale(.85,1.12) rotate(-4deg)}66%{transform:scale(1.08,.9) rotate(3deg)}}
+.door .knob{transform-box:fill-box;transform-origin:50% 50%;transition:transform .25s steps(3)}
+.gate.open .knob{transform:rotate(-35deg)}
+.gate.open .leaf-l{transform:rotateY(-100deg);transition:transform 1.1s steps(12) .2s}
+.gate.open .leaf-r{transform:rotateY(100deg);transition:transform 1.1s steps(12) .28s}
+.gate.open .gate-top,.gate.open .gate-bottom{opacity:0}
+.gate.through .door{transform:scale(9);transition:transform 1s cubic-bezier(.55,0,.9,.4)}
+.gate.through{opacity:0;transition:opacity .45s .6s}
+@keyframes knock{50%{transform:translateX(-3px) rotate(-.4deg)}}
+/* --- jouer avec la porte --- */
+.gate{color:var(--fg);background:transparent;transition:color .6s}
+.gate.dark{--bg:var(--wine);--fg:var(--cream);--soft:color-mix(in srgb,var(--cream) 72%,transparent)}
+.door{transition:box-shadow .6s}
+.leaf{transition:background-color .6s}
+.door-frame path,.leaf-lines path,.leaf-lines circle,.leaf-lines ellipse{transition:fill .6s}
+.door .hit{pointer-events:all;cursor:pointer}
+.door .key .hit{pointer-events:none}
+.door.found .key .hit{pointer-events:all}
+.door .mat{pointer-events:all;cursor:pointer;transform-box:fill-box;transform-origin:100% 100%;transition:transform .5s steps(5)}
+.door .mat .mat-bg{fill:var(--bg)}
+.door .mat.lift{transform:translate(34%,-10%) rotate(7deg)}
+.door.found .key{transform-box:fill-box;transform-origin:30% 50%;animation:keywig 1.4s steps(4) infinite}
+@keyframes keywig{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg)}}
+.door .fl{transform-box:fill-box;transform-origin:50% 100%;transition:transform .25s steps(3)}
+.door .lamp.off .fl{transform:scale(0)}
+.door .smoke{fill:none!important;stroke:var(--fg);stroke-width:1.6;stroke-linecap:round;opacity:0}
+.door .lamp.puffed .smoke{animation:smoke 1.4s steps(7) forwards}
+@keyframes smoke{0%{opacity:0;transform:translateY(4px)}25%{opacity:.8}100%{opacity:0;transform:translateY(-14px)}}
+.door .under{opacity:0;transition:opacity .8s}
+.gate.dark .under{opacity:1;animation:flicker 1.6s steps(1) infinite}
+@keyframes flicker{0%,100%{opacity:1}40%{opacity:.55}46%{opacity:1}70%{opacity:.75}}
+.door.knocked{animation:knock2 .2s steps(2)}
+@keyframes knock2{50%{transform:translateX(-2px) rotate(-.3deg)}}
+.door .knob{transform-box:fill-box;transform-origin:50% 30%}
+.door .knob.rattle{animation:rattle .45s steps(6)}
+@keyframes rattle{20%,60%{transform:rotate(-14deg)}40%,80%{transform:rotate(10deg)}}
+.gate.ajar .leaf-r{transform:rotateY(32deg);transition:transform .5s steps(5)}
+.door .judas .lens{fill:var(--fg)}
+.door .judas .eye{opacity:0}
+.door .judas .white{fill:var(--bg)}
+.door .judas .pupil{fill:var(--fg)}
+.door .judas .lid{fill:var(--fg);transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0)}
+.door .judas.peek .eye{opacity:1}
+.door .judas.blink .lid{animation:blink .3s steps(3)}
+@keyframes blink{50%{transform:scaleY(1)}}
+.say{position:fixed;z-index:5;font:400 34px/1 "Mr Dafoe",cursive;color:var(--fg);pointer-events:none;transform:translate(-50%,-50%) rotate(var(--r));animation:say .9s steps(6) forwards}
+.say.big{font-size:56px;animation-duration:1.6s}
+@keyframes say{0%{opacity:0;margin-top:6px}20%{opacity:1}70%{opacity:1}100%{opacity:0;margin-top:-26px}}
+.gate-hint{margin-top:6px;font-size:13px;color:var(--soft)}.gate-t{font-size:clamp(64px,11vw,110px);line-height:1.05}
+.gate-sub{font-size:20px}
+.gate-b{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:14px}
+.gate-go{border:0;background:var(--fg);color:var(--bg);font:400 18px/1 "Jost",sans-serif;padding:17px 30px;border-radius:999px;cursor:pointer;transition:transform .2s}
+.gate-go:hover{transform:scale(1.04)}
+.gate-quiet{border:0;background:none;color:var(--soft);font:300 16px "Jost",sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+body.locked{overflow:hidden}
+.count-w{margin-top:14px;font-size:15px;color:var(--soft)}
+.count{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.count b{font-weight:500;color:var(--fg)}
+.cap .count{font-size:15px;color:var(--soft);margin-top:6px}
+
+/* lecteur Spotify (si pas de fichier audio) */
+.player{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:25;width:min(320px,calc(100vw - 32px));animation:stepin .6s ease backwards}
+.player-l{margin:0 0 6px;font-size:13px;color:var(--soft)}
+.player.away{transform:translateY(140%);opacity:0;pointer-events:none}
+.player{transition:transform .5s ease,opacity .5s ease}
+.player iframe{display:block;border:0;border-radius:12px;box-shadow:0 10px 30px color-mix(in srgb,var(--fg) 22%,transparent)}
+
+/* éclats quand on touche la scène */
+.spark{position:fixed;z-index:35;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);background:var(--fg);pointer-events:none;rotate:45deg;animation:spark .7s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.pic{cursor:pointer;touch-action:pan-y}
+
+/* halo qui suit la souris (la nuit) + cercle-curseur */
+.glow{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.2s;background:radial-gradient(420px circle at var(--x,50%) var(--y,40%),color-mix(in srgb,var(--cream) 14%,transparent),transparent 70%)}
+.night .glow{opacity:calc(.75 + var(--beat,0) * .25)}
+.glow{transform-origin:var(--x,50%) var(--y,40%);scale:calc(1 + var(--beat,0) * .18)}
+/* le curseur : l'étoile qui scintille près de la boule à facettes */
+.ring{position:fixed;left:0;top:0;z-index:40;width:22px;height:22px;margin:-11px 0 0 -11px;pointer-events:none;opacity:0;transition:opacity .2s}
+.ring.on{opacity:1}
+.ring svg{display:block;width:100%;height:100%;overflow:visible;transition:transform .25s steps(3)}
+.ring path{fill:var(--fg);transition:fill .9s;transform-origin:12px 12px;animation:starpulse 1.2s steps(3) infinite}
+@keyframes starpulse{50%{transform:scale(.78) rotate(18deg)}}
+.ring.big svg{transform:scale(1.7) rotate(45deg)}
+.ring.down svg{transform:scale(.7)}
+.ring-toc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);font:400 34px/1 "Mr Dafoe",cursive;color:var(--fg);text-shadow:0 0 3px var(--bg),0 0 6px var(--bg),0 0 10px var(--bg);white-space:nowrap;opacity:0;transition:opacity .15s}
+.ring.toc svg{opacity:0}
+.ring.toc .ring-toc{opacity:1;animation:tocwig .6s steps(2) infinite}
+@keyframes tocwig{50%{transform:translate(-50%,-50%) rotate(-3deg)}}
+.ring.down .ring-toc{font-size:26px}
+.ring.light path{fill:var(--cream)}.ring.light .ring-toc{color:var(--cream);text-shadow:0 0 3px var(--wine),0 0 6px var(--wine),0 0 10px var(--wine)}
+.gate{touch-action:manipulation}
+.star-cursor,.star-cursor *{cursor:none!important}
+.star-cursor input,.star-cursor textarea{cursor:text!important}
+
+/* l'histoire */
+.story{height:420svh;position:relative}
+.stage{position:sticky;top:0;height:100svh;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;overflow:hidden;padding:64px 20px calc(28px + env(safe-area-inset-bottom,0px))}
+.pic{width:100%;height:100%;display:grid;place-items:center;min-height:0;overflow:hidden;-webkit-mask-image:radial-gradient(closest-side,#000 78%,transparent);mask-image:radial-gradient(closest-side,#000 78%,transparent);-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.cam{width:min(88vw,58svh,640px);aspect-ratio:547/555;transform-origin:50% 50%}
+#dinner.fete{display:block;width:100%;height:100%;overflow:visible}
+.caps{position:relative;width:100%;max-width:640px;height:clamp(150px,24svh,210px);text-align:center}
+.cap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease;pointer-events:none}
+.cap.on{opacity:1;transform:none}
+/* titres écrits au pinceau (lettres redessinées en SVG par le script) */
+.cap .brush:not(.inked),.gate-t:not(.inked){opacity:0}
+.ink{display:inline-block;overflow:visible;vertical-align:top}
+.ink text{font-family:"Mr Dafoe",cursive;fill:currentColor}
+.ink .s{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1;visibility:hidden}
+.ink .dry{opacity:0}
+.cap.on .ink .s,.gate .ink .s{animation:pen var(--t) cubic-bezier(.35,.1,.6,1) var(--d) forwards}
+.cap.on .ink .dry,.gate .ink .dry{animation:dry .35s ease var(--end) forwards}
+body.locked .cap .ink .s,body.locked .cap .ink .dry{animation:none}
+@keyframes pen{from{visibility:visible;stroke-dashoffset:1}to{visibility:visible;stroke-dashoffset:0}}
+@keyframes dry{to{opacity:1}}
+.fete.reveal.wait path,.fete.reveal.wait polygon,.fete.reveal.wait rect,.fete.reveal.wait circle,.fete.reveal.wait ellipse{animation-play-state:paused}
+.cap .small{margin-top:4px}
+.hint{display:flex;align-items:center;gap:10px;margin-top:18px;font-size:13px;color:var(--soft);letter-spacing:.02em}
+.hint span{width:1px;height:28px;background:var(--fg);transform-origin:top;animation:drip 1.8s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.dots{position:absolute;right:max(3vw,14px);top:50%;transform:translateY(-50%);list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.dots li{width:6px;height:6px;border-radius:50%;border:1px solid var(--fg);transition:background .4s,border-color .9s}
+.dots li.on{background:var(--fg)}
+
+/* reflets de boule à facettes */
+.flecks{position:fixed;inset:-50vmax;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease;animation:spin 70s linear infinite}
+.night .flecks{opacity:1}
+.flecks i{scale:calc(1 + var(--beat,0) * .6)}
+.mark{display:inline-block;scale:calc(1 + var(--beat,0) * .12)}
+.flecks i{position:absolute;width:var(--s);height:var(--s);background:var(--cream);border-radius:1px;transform:rotate(45deg);opacity:var(--o);animation:glint 2.4s ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glint{50%{opacity:.08}}
+main,.foot{position:relative;z-index:1}
+
+/* réponse : une question à la fois */
+.rsvp{min-height:100svh;display:grid;place-items:center;padding:110px max(5vw,14px) 40px}
+.rsvp-in{width:100%;max-width:680px}
+/* le formulaire : épuré, en deux étapes ; la réponse se choisit sur deux cartes en papier */
+.flow{display:block}
+.step{display:none}
+.step.on{display:grid;gap:22px;animation:stepin .5s cubic-bezier(.2,.7,.2,1)}
+.flow-k{font:500 11px/1 "Jost",sans-serif;letter-spacing:.24em;color:var(--soft)}
+.flow-q{font:300 clamp(30px,4.6vw,44px)/1.2 "Jost",sans-serif}
+.who{font:400 1.3em/1 "Mr Dafoe",cursive}
+.flow-in{display:block;width:100%;font:300 clamp(26px,4vw,36px)/1.3 "Jost",sans-serif;color:var(--fg);background:transparent;border:0;border-bottom:1px solid var(--line);padding:6px 0;border-radius:0;outline:none;transition:border-color .3s}
+.flow-in.small{font-size:20px}
+.flow-in::placeholder{color:var(--fg);opacity:.3}
+.flow-in:focus{border-bottom-color:var(--fg)}
+.flow-nav{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:6px}
+.pill{border:0;background:var(--fg);color:var(--bg);font:400 17px/1 "Jost",sans-serif;padding:16px 30px;border-radius:999px;cursor:pointer;transition:transform .2s,background .9s,color .9s}
+.pill:hover{transform:translateX(3px)}
+.pill[disabled]{opacity:.6;cursor:wait}
+.pill:focus-visible,.back:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.hint{font-size:14px;color:var(--soft)}
+.back{justify-self:start;border:0;background:none;color:var(--soft);font:300 15px "Jost",sans-serif;cursor:pointer;padding:4px 0}
+.back:hover{color:var(--fg)}
+.flow .err{font-size:15px;margin-top:-10px}
+.papers{border:0;margin:4px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,3vw,22px);min-width:0}
+.paper{position:relative;display:grid;align-content:end;gap:8px;min-height:clamp(150px,24vw,210px);padding:clamp(16px,3vw,24px);color:var(--wine);background:var(--cream) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .17 0 0 0 0 .11 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");box-shadow:0 20px 30px -20px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.08);cursor:pointer;transition:transform .4s cubic-bezier(.3,1.4,.5,1),opacity .3s,box-shadow .4s}
+.paper::before{content:"";position:absolute;inset:9px;border:1px solid color-mix(in srgb,var(--wine) 22%,transparent);pointer-events:none}
+.paper:nth-of-type(1){transform:rotate(-1.8deg)}
+.paper:nth-of-type(2){transform:rotate(1.4deg)}
+.paper:hover{transform:translateY(-6px) rotate(0)}
+.paper input{position:absolute;opacity:0;width:1px;height:1px}
+.paper .brush{font-size:clamp(36px,5vw,52px);line-height:1;white-space:normal}
+.paper small{font:500 11px "Jost",sans-serif;letter-spacing:.22em;text-transform:uppercase;opacity:.6}
+.paper:has(input:checked){transform:translateY(-10px) rotate(0) scale(1.02);box-shadow:0 30px 40px -24px rgba(0,0,0,.6),0 1px 2px rgba(0,0,0,.08)}
+.paper:has(input:checked)::after{content:"";position:absolute;top:16px;right:16px;width:26px;height:26px;border-radius:50%;background:var(--wine) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M7 13.5l4 4 8-9' fill='none' stroke='%23f4ede0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain;animation:dropin .35s cubic-bezier(.3,1.6,.6,1)}
+.papers:has(input:checked) .paper:not(:has(input:checked)){opacity:.55}
+.paper:has(input:focus-visible){outline:2px solid var(--fg);outline-offset:5px}
+.more{display:grid;gap:18px;margin-top:8px;animation:stepin .45s cubic-bezier(.2,.7,.2,1)}
+.more[hidden]{display:none}
+.inv-yes{display:grid;gap:14px}
+.flow-l{font:500 11px/1.4 "Jost",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:11px 20px;font:400 16px/1 "Jost",sans-serif;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.chip span:hover{border-color:var(--fg)}
+.chip input:checked+span{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip input:focus-visible+span{outline:2px solid var(--fg);outline-offset:3px}
+.persons{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.persons button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--fg);font:300 18px/1 "Jost",sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.persons button:hover:not(:disabled){background:var(--fg);color:var(--bg)}
+.persons button:disabled{opacity:.25;cursor:default}
+.persons button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.persons output{font:300 22px/1 "Jost",sans-serif;min-width:1.2ch;text-align:center}
+.persons output.bump{animation:bump .35s ease}
+.flow.done{display:grid;gap:12px;animation:stepin .6s cubic-bezier(.2,.7,.2,1)}
+.done-title{font-size:clamp(68px,11vw,110px);line-height:1}
+.done-text{font-size:clamp(20px,3vw,25px);max-width:30ch;margin:0}@keyframes stepin{from{opacity:0;transform:translateY(24px)}}
+@keyframes bump{50%{transform:scale(1.18) rotate(-5deg)}}
+@keyframes dropin{from{transform:translateY(-10px) scale(.6);opacity:0}}
+/* --- le gâteau qui se construit avec la réponse --- */
+.rsvp-in.cakebox{max-width:1080px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.cake{display:block;width:100%;max-width:470px;margin:0 auto;overflow:visible}
+.cake path{fill:none;transition:fill .9s,stroke .9s}
+.cake .fill{fill:var(--bg);stroke:none}
+.cake .ln{stroke:var(--fg);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cake .ln.thin,.cake .ln.hatch{stroke-width:1.1}
+.cake .ln2{fill:none;stroke:var(--fg);stroke-width:.9;stroke-linecap:round;opacity:.55}
+.cake .sparkles .spk{opacity:0;transform-box:fill-box;transform-origin:50% 50%}
+.cake.s-lit .spk{opacity:1;animation:twinkle 1.6s steps(4) infinite}
+.cake.s-lit .s2{animation-delay:-.5s}.cake.s-lit .s3{animation-delay:-1s}
+.cake .smoke{fill:none;stroke:var(--fg);stroke-width:1.4;stroke-linecap:round;opacity:0}
+.cake-name{font:400 34px "Mr Dafoe",cursive;fill:var(--fg);text-anchor:middle;transition:fill .9s}
+.cake .t1,.cake .t2,.cake .drip1,.cake .drip2,.cake .deco,.cake .crack,.cake .crumbs,.cake .candles{opacity:0;transition:opacity .3s}
+.cake.s-t1 .t1,.cake.s-t2 .t2,.cake.s-t2 .candles,.cake.s-drip1 .drip1,.cake.s-drip2 .drip2,.cake.s-deco .deco,.cake.s-fail .crack,.cake.s-fail .crumbs{opacity:1}
+.cake .t1,.cake .t2,.cake .drip1,.cake .drip2,.cake .candle,.cake .flame-g,.cake .flame{transform-box:fill-box;transform-origin:50% 100%}
+.cake.drop1 .t1,.cake.drop2 .t2{animation:cakedrop .7s steps(8)}
+@keyframes cakedrop{0%{transform:translateY(-160px)}55%{transform:translateY(0) scaleY(.86)}78%{transform:scaleY(1.05)}100%{transform:none}}
+.cake.s-drip1 .drip1,.cake.s-drip2 .drip2{animation:icing .6s steps(6)}
+@keyframes icing{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.cake.s-deco .deco{animation:fadein .4s steps(3)}
+.cake.s-fail .t1{transform:scaleY(.7) skewX(-8deg) rotate(2.5deg)}
+.cake.flop .t1{animation:flop .8s steps(8)}
+@keyframes flop{0%{transform:none}25%{transform:scaleY(1.06)}60%{transform:scaleY(.55) skewX(-12deg)}100%{transform:scaleY(.7) skewX(-8deg) rotate(2.5deg)}}
+.cake .candle{animation:candlepop .35s steps(4) backwards;animation-delay:calc(var(--i) * .05s)}
+@keyframes candlepop{from{transform:scaleY(0)}}
+.cake .flame-g{transform:scale(0);transition:transform .25s steps(3)}
+.cake.s-lit .candle:not(.out) .flame-g{transform:scale(1);transition-delay:calc(var(--i) * .18s)}
+.cake.s-lit .flame{animation:flame 1.1s steps(4) infinite}
+.cake .candle:nth-child(2n) .flame{animation-delay:-.5s}
+.cake .candle.puffed .smoke{animation:smoke 1.4s steps(7) forwards}
+.cake .hit{pointer-events:none}
+.cake.s-lit .hit{pointer-events:all;cursor:pointer}
+.cake-ui{min-width:0}
+.cake-ui .done-title{font-size:clamp(46px,5.4vw,66px);line-height:1.1;white-space:normal}
+@media(max-width:820px){
+  .rsvp-in.cakebox{grid-template-columns:minmax(0,1fr);gap:8px}
+  .cake{max-width:320px}
+}
+.tally{margin-top:clamp(56px,9vw,90px);padding-top:18px;border-top:1px solid var(--line);font-size:16px;color:var(--soft)}
+.tally strong{font-weight:500;font-variant-numeric:tabular-nums;display:inline-block}
+.tally strong.pop{animation:bump .5s ease}
+.tally .small{display:block;margin-top:2px}
+@media(max-width:520px){
+  .duo{grid-template-columns:minmax(0,1fr)}
+  .kbd{display:none}
+}
+.foot{text-align:center;color:var(--soft);font-size:15px;padding:40px 20px calc(40px + env(safe-area-inset-bottom,0px))}
+
+/* le dessin : couleurs + zones animées */
+.fete path,.fete polygon,.fete rect,.fete circle,.fete ellipse{fill:var(--fg);transition:fill .9s ease}
+.fete .st0{fill:var(--bg)}
+.fete .zone{transform-box:view-box}
+/* les verres en main : main + verre pivotent au poignet */
+.fete .hand{transform-box:view-box}
+.fete .h-raise{transform-origin:474px 140px;animation:raise 2.8s steps(14) infinite}
+.fete .h-raise .z-splash{transform-origin:478px 92px;animation:slosh 2.8s steps(14) infinite}
+.fete .h-martini{transform-origin:301px 262px;--a:5deg;animation:clink 2.6s steps(13) infinite}
+.fete .h-wine{transform-origin:340px 326px;--a:-4deg;animation:clink 2.6s steps(13) infinite}
+@keyframes raise{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}50%{transform:rotate(1deg)}75%{transform:rotate(6deg)}}
+@keyframes slosh{0%,100%{transform:rotate(0)}25%{transform:rotate(6deg)}50%{transform:rotate(-2deg)}75%{transform:rotate(-7deg)}}
+.fete.whirl .z-ball{animation:swing .32s steps(4) infinite}
+.fete .note,.fete .twinkle{scale:calc(1 + var(--beat,0) * .25)}
+.fete .z-ball{transform-origin:315px 16px;animation:swing 3s steps(12) infinite}
+.fete .z-splash{transform-origin:481px 137px;--a:-8deg;animation:cheer 1.4s steps(6) infinite}
+.fete .z-martini{transform-origin:306px 246px;--a:7deg;animation:clink 2.6s steps(13) infinite}
+.fete .z-wine{transform-origin:350px 317px;--a:-6deg;animation:clink 2.6s steps(13) infinite}
+.fete .z-bottle{transform-origin:377px 449px;--a:-4deg;animation:cheer 1.8s steps(6) -.4s infinite}
+.fete .z-fork{transform-origin:170px 238px;--a:6deg;animation:cheer 2.2s steps(6) -1s infinite}
+.fete .twinkle{transform-box:fill-box;transform-origin:50% 50%;animation:twinkle 1.2s steps(3) infinite}
+.fete .t2{animation-delay:-.4s}.fete .t3{animation-delay:-.8s}
+.fete .note{transform-box:fill-box;transform-origin:50% 50%;animation:float 2.4s steps(8) infinite}
+.fete .n2{animation-delay:-.8s}.fete .n3{animation-delay:-1.6s}
+.fete.reveal path,.fete.reveal polygon,.fete.reveal rect,.fete.reveal circle,.fete.reveal ellipse{opacity:0;animation:fadein .2s steps(2) var(--d,0s) forwards}
+@keyframes swing{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-3deg)}}
+@keyframes cheer{0%,100%{transform:rotate(0)}50%{transform:rotate(var(--a))}}
+@keyframes clink{0%,15%,75%,100%{transform:rotate(0)}40%,55%{transform:rotate(var(--a))}}
+@keyframes twinkle{0%,100%{transform:scale(.4) rotate(0)}50%{transform:scale(1.15) rotate(45deg)}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-8px) rotate(6deg)}}
+@keyframes fadein{to{opacity:1}}
+
+/* confettis discrets à l'envoi */
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.confetti i{position:absolute;top:-24px;width:8px;height:11px;background:var(--fg);clip-path:polygon(10% 0,100% 18%,84% 100%,0 80%);animation:fall var(--t,3s) cubic-bezier(.3,.2,.6,1) var(--delay,0s) forwards}
+.confetti i.o{background:none;border:1.5px solid var(--fg);clip-path:none;border-radius:50%}
+@keyframes fall{to{transform:translate(var(--x,0),110vh) rotate(var(--rot,540deg))}}
+
+@media(max-width:600px){
+  .stage{padding-top:60px}
+  .cam{width:min(94vw,56svh)}
+  .dots{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .cap .brush,.gate-t{opacity:1!important}
+  .ring,.glow,.spark{display:none}
+}
